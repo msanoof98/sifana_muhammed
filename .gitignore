@@ -1,0 +1,6 @@
+node_modules
+dist
+raea-scenes/out
+raea-scenes/frames_test
+.DS_Store
+*.log

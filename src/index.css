@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--canvas-travertine);
+    color: var(--ink-espresso);
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--canvas-travertine);
+    color: var(--ink-espresso);
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold-bronze);
+    outline-offset: 3px;
+  }
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-ceremonial {
+  font-family: var(--font-ceremonial);
+}
+
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+.type-heading {
+  font-size: var(--text-heading);
+  line-height: 1.18;
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.68;
+}
+
+.type-ui {
+  font-size: var(--text-ui);
+  line-height: 1.45;
+}
+
+.sunlit-glass-panel {
+  background-color: var(--surface-sunlit);
+  border: 1px solid rgba(196, 157, 82, 0.42);
+  backdrop-filter: blur(16px) saturate(1.12);
+  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+  box-shadow:
+    0 24px 70px rgba(35, 26, 21, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.gold-shimmer-cta {
+  background: linear-gradient(120deg, #b88f42 0%, #e6cc8e 48%, #c49d52 100%);
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  color: #231a15;
+  border: 1px solid rgba(138, 106, 46, 0.48);
+  box-shadow:
+    0 12px 30px rgba(138, 106, 46, 0.24),
+    inset 0 1px 0 rgba(255, 252, 244, 0.78);
+  transition:
+    transform 200ms var(--ease-noor),
+    background-position 420ms var(--ease-noor),
+    box-shadow 200ms var(--ease-noor);
+}
+
+.gold-shimmer-cta:hover {
+  transform: translateY(-2px);
+  background-position: 100% 50%;
+  box-shadow:
+    0 16px 36px rgba(138, 106, 46, 0.32),
+    inset 0 1px 0 rgba(255, 252, 244, 0.9);
+}
+
+.gold-shimmer-cta:active {
+  transform: translateY(0);
+}
+
+.gold-outline-cta {
+  background: rgba(250, 247, 242, 0.82);
+  color: #231a15;
+  border: 1px solid #c49d52;
+  transition:
+    transform 180ms var(--ease-noor),
+    background-color 180ms var(--ease-noor),
+    border-color 180ms var(--ease-noor);
+}
+
+.gold-outline-cta:hover {
+  transform: translateY(-1px);
+  background: rgba(230, 204, 142, 0.26);
+  border-color: #8a6a2e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

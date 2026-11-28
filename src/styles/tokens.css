@@ -1,0 +1,30 @@
+:root {
+  /* Noor & Alabaster — Grand Mosque at Golden Hour */
+  --canvas-travertine: #f5efe6;
+  --canvas-alabaster: #faf7f2;
+  --surface-sunlit: rgba(252, 250, 246, 0.80);
+  --border-stone: #e4d8c6;
+
+  /* Brushed Champagne Gold */
+  --gold-primary: #c49d52;
+  --gold-highlight: #e6cc8e;
+  --gold-bronze: #8a6a2e;
+
+  /* High-Contrast Espresso Walnut & Taupe-Slate Ink */
+  --ink-espresso: #231a15;
+  --ink-taupe: #5e5046;
+
+  /* Typography */
+  --font-arabic: "Amiri", Georgia, serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-ceremonial: "Cinzel", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Scale */
+  --text-heading: clamp(1.75rem, 3.2vw, 2.45rem);
+  --text-body: 1rem;
+  --text-ui: 0.875rem;
+
+  /* Motion */
+  --ease-noor: cubic-bezier(0.22, 1, 0.36, 1);
+}
