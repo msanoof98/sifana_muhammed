@@ -1,123 +1,110 @@
 import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Volume2, VolumeX } from 'lucide-react';
 import { EVENT_DATA } from '../data/eventData';
+import { ChapterVideo } from './ChapterVideo';
 
 gsap.registerPlugin(useGSAP);
 
 interface HeroSectionProps {
-  revealReady: boolean;
   prefersReducedMotion: boolean;
-  audioPlaying: boolean;
-  onToggleAudio: () => void;
 }
 
-export function HeroSection({
-  revealReady,
-  prefersReducedMotion,
-  audioPlaying,
-  onToggleAudio,
-}: HeroSectionProps) {
+export function HeroSection({ prefersReducedMotion }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
-      if (!revealReady || prefersReducedMotion) return;
+      if (prefersReducedMotion) return;
       const items = gsap.utils.toArray<HTMLElement>('.hero-stagger');
       if (items.length === 0) return;
 
       gsap.fromTo(
         items,
-        { y: 20, opacity: 0 },
+        { y: 22, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.95,
-          stagger: 0.11,
+          duration: 1.05,
+          stagger: 0.14,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
         },
       );
     },
-    { scope: heroRef, dependencies: [revealReady, prefersReducedMotion] },
+    { scope: heroRef, dependencies: [prefersReducedMotion] },
   );
 
   return (
     <section
       ref={heroRef}
       aria-label="Wedding Reception Hero"
-      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-4 py-12 sm:px-8 sm:py-16"
+      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden px-6 py-20 text-center"
     >
-      {/* Persistent Audio Mute Toggle */}
-      <button
-        type="button"
-        onClick={onToggleAudio}
-        aria-label={audioPlaying ? 'Mute ambient soundscape' : 'Play ambient soundscape'}
-        aria-pressed={audioPlaying}
-        className="gold-outline-cta font-ui fixed bottom-5 right-5 z-40 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-[0.875rem] font-medium shadow-[0_8px_24px_rgba(35,26,21,0.08)] backdrop-blur-md sm:bottom-auto sm:right-7 sm:top-7"
-      >
-        {audioPlaying ? (
-          <Volume2 className="h-4 w-4 text-[#8A6A2E]" />
-        ) : (
-          <VolumeX className="h-4 w-4 text-[#5E5046]" />
-        )}
-        <span className="hidden sm:inline">{audioPlaying ? 'Sound on' : 'Sound off'}</span>
-      </button>
+      <ChapterVideo
+        src="/media/floral/rose-hero.mp4"
+        poster="/media/floral/rose-hero.webp"
+        preload="auto"
+        fadeTop={false}
+        fadeBottom
+        scrimOpacityClass="bg-[#0A0608]/30"
+      />
 
+      {/* Feathered radial dark scrim behind hero typography */}
       <div
-        className={`sunlit-glass-panel relative mx-auto w-full max-w-[640px] rounded-3xl px-6 py-12 text-center transition-opacity duration-700 sm:px-14 sm:py-16 ${
-          revealReady ? 'opacity-100' : 'pointer-events-none opacity-0'
-        }`}
-      >
-        {/* Bespoke Generated 24k Gold Foil Bismillah Calligraphy */}
-        <div className="hero-stagger mb-5 flex flex-col items-center gap-2">
-          <img
-            src="/assets/bismillah_gold_foil.png"
-            alt={EVENT_DATA.bismillahArabic}
-            className="h-auto w-56 object-contain sm:w-72"
-          />
-          <p className="type-ui font-ui mx-auto max-w-[34ch] text-[#5E5046] sm:max-w-none">
-            {EVENT_DATA.bismillahTranslation}
-          </p>
+        aria-hidden="true"
+        className="velvet-radial-scrim pointer-events-none absolute inset-x-0 top-1/2 z-10 mx-auto h-[72vh] w-full max-w-[780px] -translate-y-1/2"
+      />
+
+      <div className="relative z-10 mx-auto flex max-w-[700px] flex-col items-center">
+        {/* Monogram Seal: S · M */}
+        <div
+          aria-label="S and M monogram seal"
+          className="hero-stagger mb-8 flex h-[78px] w-[78px] items-center justify-center rounded-full border border-[#D4AF6A]/45 bg-[#0A0608]/45 shadow-[0_12px_40px_rgba(0,0,0,0.52),inset_0_0_0_1px_rgba(212,165,165,0.16)] backdrop-blur-md sm:h-[88px] sm:w-[88px]"
+        >
+          <span className="font-ceremonial text-[1.15rem] font-medium tracking-[0.18em] text-[#D4AF6A] sm:text-[1.25rem]">
+            {EVENT_DATA.monogramLeft}
+            <span className="mx-1 text-[#D4A5A5]/80">·</span>
+            {EVENT_DATA.monogramRight}
+          </span>
         </div>
 
-        {/* Hairline Champagne Gold Divider */}
-        <div aria-hidden="true" className="hero-stagger mx-auto mb-6 flex w-36 items-center gap-3">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C49D52]" />
-          <span className="h-1.5 w-1.5 rotate-45 bg-[#C49D52]" />
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C49D52]" />
-        </div>
-
-        {/* Event Title */}
-        <p className="hero-stagger font-ceremonial mb-3 text-[0.95rem] font-semibold tracking-[0.22em] text-[#8A6A2E] uppercase sm:text-[1.0625rem]">
+        {/* Title */}
+        <p className="hero-stagger hero-text-shadow font-ceremonial mb-5 text-[0.8rem] font-medium tracking-[0.32em] text-[#D4AF6A] uppercase sm:text-[0.875rem]">
           {EVENT_DATA.title}
         </p>
 
-        {/* Invitation Copy */}
-        <p className="hero-stagger type-body font-ui mx-auto mb-6 max-w-[36ch] text-[#5E5046] sm:max-w-[42ch]">
-          {EVENT_DATA.invitationCopy}
-        </p>
-
-        {/* Towering Editorial Display Names */}
-        <h1 className="hero-stagger font-display flex flex-col items-center gap-1 text-[clamp(2.25rem,6.4vw,3.85rem)] leading-[0.98] font-semibold tracking-[-0.025em] text-[#231A15]">
-          <span className="whitespace-nowrap">{EVENT_DATA.groom}</span>
-          <span className="my-1 text-[clamp(1.5rem,3.6vw,2.15rem)] italic font-normal text-[#8A6A2E]">
+        {/* Names — Bride First */}
+        <h1 className="hero-stagger hero-text-shadow font-display flex flex-col items-center text-[clamp(2.65rem,9vw,5.1rem)] leading-[0.98] font-medium tracking-[-0.015em] text-[#F7F2EB]">
+          <span className="whitespace-nowrap">{EVENT_DATA.bride}</span>
+          <span className="my-2 text-[clamp(1.5rem,4vw,2.25rem)] italic font-normal text-[#D4AF6A]">
             &amp;
           </span>
-          <span className="whitespace-nowrap">{EVENT_DATA.bride}</span>
+          <span className="whitespace-nowrap">{EVENT_DATA.groom}</span>
         </h1>
 
-        {/* Quranic Verse */}
-        <p className="hero-stagger font-display mt-7 max-w-[34ch] mx-auto text-[clamp(1.05rem,2.4vw,1.25rem)] italic text-[#231A15] sm:max-w-none">
-          {EVENT_DATA.quranVerse}{' '}
-          <span className="not-italic text-[#5E5046]">({EVENT_DATA.quranReference})</span>
-        </p>
+        {/* Hairline */}
+        <div aria-hidden="true" className="hero-stagger mt-8 flex w-36 items-center gap-3">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF6A]/65" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-[#D4AF6A]/85" />
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF6A]/65" />
+        </div>
 
-        {/* Date & Location Summary */}
-        <p className="hero-stagger font-ceremonial mt-5 text-[0.875rem] font-medium tracking-[0.14em] text-[#5E5046] uppercase">
+        {/* Date Line */}
+        <p className="hero-stagger hero-text-shadow font-ceremonial mt-6 text-[0.78rem] font-normal tracking-[0.22em] text-[#F7F2EB]/82 uppercase sm:text-[0.84rem]">
           {EVENT_DATA.dateDisplay} · Palakkad
         </p>
+      </div>
+
+      {/* Single minimal SCROLL cue */}
+      <div
+        aria-hidden="true"
+        className="scroll-cue-anim absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2.5"
+      >
+        <span className="font-ceremonial text-[0.68rem] tracking-[0.34em] text-[#D4AF6A]/85 uppercase">
+          Scroll
+        </span>
+        <span className="h-8 w-px bg-gradient-to-b from-[#D4AF6A]/80 to-transparent" />
       </div>
     </section>
   );

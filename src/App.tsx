@@ -1,53 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { CountdownVenueSection } from './components/CountdownVenueSection';
+import { FamilySection } from './components/FamilySection';
 import { HeroSection } from './components/HeroSection';
-import { RaeaBackdrop } from './components/RaeaBackdrop';
-import { ThresholdGate } from './components/ThresholdGate';
-import { WallOfDuasSection } from './components/WallOfDuasSection';
+import { RoseAtmosphere } from './components/RoseAtmosphere';
 import { useLenisScroll } from './hooks/useLenisScroll';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { ambientAudio } from './utils/ambientAudio';
 
 export function App() {
   const prefersReducedMotion = useReducedMotion();
-  const [entered, setEntered] = useState(false);
-  const [gateMounted, setGateMounted] = useState(true);
-  const [revealReady, setRevealReady] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
 
-  // Lock vertical scroll while threshold gate is active
-  useEffect(() => {
-    const locked = !revealReady;
-    document.documentElement.style.overflowY = locked ? 'hidden' : 'auto';
-    document.body.style.overflowY = locked ? 'hidden' : 'auto';
-    return () => {
-      document.documentElement.style.overflowY = 'auto';
-      document.body.style.overflowY = 'auto';
-    };
-  }, [revealReady]);
+  useLenisScroll(true, prefersReducedMotion);
 
   useEffect(() => {
     return () => {
       ambientAudio.dispose();
     };
-  }, []);
-
-  useLenisScroll(revealReady, prefersReducedMotion);
-
-  const handleEnter = useCallback(() => {
-    setEntered(true);
-    const started = ambientAudio.start();
-    if (started) {
-      setAudioPlaying(true);
-    }
-  }, []);
-
-  const handleGateExited = useCallback(() => {
-    setGateMounted(false);
-  }, []);
-
-  const handleRevealComplete = useCallback(() => {
-    setRevealReady(true);
   }, []);
 
   const handleToggleAudio = useCallback(() => {
@@ -61,34 +31,39 @@ export function App() {
   }, [audioPlaying]);
 
   return (
-    <main className="relative min-h-screen w-full text-[#231A15]">
-      <RaeaBackdrop
-        entered={entered}
-        prefersReducedMotion={prefersReducedMotion}
-        onRevealComplete={handleRevealComplete}
-      />
+    <main className="relative min-h-screen w-full bg-[#0A0608] text-[#F7F2EB]">
+      {/* Subtle drifting rose petals & warm golden motes */}
+      <RoseAtmosphere prefersReducedMotion={prefersReducedMotion} />
 
-      {gateMounted && (
-        <ThresholdGate
-          prefersReducedMotion={prefersReducedMotion}
-          onEnter={handleEnter}
-          onExited={handleGateExited}
-        />
-      )}
+      {/* Chapter 1 — Opening Hero (Sifana M & Muhammed Sanoof N) */}
+      <HeroSection prefersReducedMotion={prefersReducedMotion} />
 
-      <HeroSection
-        revealReady={revealReady}
-        prefersReducedMotion={prefersReducedMotion}
-        audioPlaying={audioPlaying}
-        onToggleAudio={handleToggleAudio}
-      />
+      {/* Chapter 2 — Family Invitation (Bride's family first) & Quranic Verse */}
+      <FamilySection prefersReducedMotion={prefersReducedMotion} />
 
-      {revealReady && (
-        <>
-          <CountdownVenueSection prefersReducedMotion={prefersReducedMotion} />
-          <WallOfDuasSection />
-        </>
-      )}
+      {/* Chapter 3 — Countdown, Venue, Calendar & Minimal Closing */}
+      <CountdownVenueSection prefersReducedMotion={prefersReducedMotion} />
+
+      {/* Single minimal borderless mute/unmute icon in bottom-right corner */}
+      <button
+        type="button"
+        onClick={handleToggleAudio}
+        aria-label={audioPlaying ? 'Mute ambient audio' : 'Unmute ambient audio'}
+        aria-pressed={audioPlaying}
+        className="fixed bottom-5 right-5 z-40 inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#D4AF6A]/85 transition-opacity duration-200 hover:opacity-100 focus-visible:outline-[#D4AF6A]"
+        style={{
+          background: 'transparent',
+          border: 'none',
+          opacity: audioPlaying ? 0.95 : 0.72,
+          filter: 'drop-shadow(0 2px 10px rgba(0, 0, 0, 0.75))',
+        }}
+      >
+        {audioPlaying ? (
+          <Volume2 className="h-5 w-5" strokeWidth={1.6} />
+        ) : (
+          <VolumeX className="h-5 w-5" strokeWidth={1.6} />
+        )}
+      </button>
     </main>
   );
 }

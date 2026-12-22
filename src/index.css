@@ -3,21 +3,21 @@
 
 @layer base {
   html {
-    background-color: var(--canvas-travertine);
-    color: var(--ink-espresso);
+    background-color: var(--canvas-velvet);
+    color: var(--ink-ivory);
     font-family: var(--font-sans);
     scroll-behavior: auto;
   }
 
   body {
     margin: 0;
-    background-color: var(--canvas-travertine);
-    color: var(--ink-espresso);
+    background-color: var(--canvas-velvet);
+    color: var(--ink-ivory);
     overflow-x: hidden;
   }
 
   :focus-visible {
-    outline: 2px solid var(--gold-bronze);
+    outline: 2px solid var(--gold-primary);
     outline-offset: 3px;
   }
 }
@@ -45,7 +45,7 @@
 
 .type-body {
   font-size: var(--text-body);
-  line-height: 1.68;
+  line-height: 1.7;
 }
 
 .type-ui {
@@ -53,37 +53,147 @@
   line-height: 1.45;
 }
 
-.sunlit-glass-panel {
-  background-color: var(--surface-sunlit);
-  border: 1px solid rgba(196, 157, 82, 0.42);
-  backdrop-filter: blur(16px) saturate(1.12);
-  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+/* GPU-only transform: translate3d drifting petals & golden motes (zero blur filters) */
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(26px, 50vh, 0) rotate(140deg);
+  }
+  100% {
+    transform: translate3d(-12px, 108vh, 0) rotate(290deg);
+  }
+}
+
+@keyframes mote-drift {
+  0% {
+    transform: translate3d(0, 6vh, 0);
+  }
+  50% {
+    transform: translate3d(-18px, -48vh, 0);
+  }
+  100% {
+    transform: translate3d(14px, -108vh, 0);
+  }
+}
+
+.petal-drift-el {
+  animation: petal-drift linear infinite;
+  will-change: transform;
+}
+
+.mote-drift-el {
+  animation: mote-drift linear infinite;
+  will-change: transform;
+}
+
+/* Soft masked feathered scroll cue pulse */
+@keyframes scroll-cue-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translateY(5px);
+  }
+}
+
+.scroll-cue-anim {
+  animation: scroll-cue-pulse 2.6s ease-in-out infinite;
+}
+
+/* Feathered velvet card — zero sharp 90deg cutout box */
+.velvet-feathered-card {
+  position: relative;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 8, 12, 0.72) 0%,
+    rgba(12, 6, 9, 0.52) 62%,
+    rgba(10, 6, 8, 0.14) 100%
+  );
+  backdrop-filter: blur(12px) saturate(1.08);
+  -webkit-backdrop-filter: blur(12px) saturate(1.08);
+  border: 1px solid var(--rosegold-hairline);
   box-shadow:
-    0 24px 70px rgba(35, 26, 21, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    0 28px 80px rgba(0, 0, 0, 0.48),
+    inset 0 0 0 1px rgba(212, 175, 106, 0.08);
+}
+
+.velvet-feathered-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(212, 175, 106, 0.34) 0%,
+    rgba(212, 165, 165, 0.18) 50%,
+    rgba(212, 175, 106, 0.08) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Feathered radial scrim behind hero & closing typography */
+.velvet-radial-scrim {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(10, 6, 8, 0.62) 0%,
+    rgba(10, 6, 8, 0.36) 50%,
+    rgba(10, 6, 8, 0) 82%
+  );
+}
+
+/* Seam dissolve masks between the 3 video chapters (180px - 240px) */
+.chapter-mask-top {
+  background: linear-gradient(
+    to bottom,
+    #0a0608 0%,
+    rgba(10, 6, 8, 0.86) 28%,
+    rgba(10, 6, 8, 0.36) 64%,
+    rgba(10, 6, 8, 0) 100%
+  );
+}
+
+.chapter-mask-bottom {
+  background: linear-gradient(
+    to top,
+    #0a0608 0%,
+    rgba(10, 6, 8, 0.86) 28%,
+    rgba(10, 6, 8, 0.36) 64%,
+    rgba(10, 6, 8, 0) 100%
+  );
 }
 
 .gold-shimmer-cta {
-  background: linear-gradient(120deg, #b88f42 0%, #e6cc8e 48%, #c49d52 100%);
+  background: linear-gradient(120deg, #b88f46 0%, #ebd29d 50%, #c8a056 100%);
   background-size: 180% 100%;
   background-position: 0% 50%;
-  color: #231a15;
-  border: 1px solid rgba(138, 106, 46, 0.48);
+  color: #160c0f;
+  border: 1px solid rgba(235, 210, 157, 0.48);
   box-shadow:
-    0 12px 30px rgba(138, 106, 46, 0.24),
-    inset 0 1px 0 rgba(255, 252, 244, 0.78);
+    0 12px 32px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 250, 238, 0.62);
   transition:
-    transform 200ms var(--ease-noor),
-    background-position 420ms var(--ease-noor),
-    box-shadow 200ms var(--ease-noor);
+    transform 220ms var(--ease-velvet),
+    background-position 420ms var(--ease-velvet),
+    box-shadow 220ms var(--ease-velvet);
 }
 
 .gold-shimmer-cta:hover {
   transform: translateY(-2px);
   background-position: 100% 50%;
   box-shadow:
-    0 16px 36px rgba(138, 106, 46, 0.32),
-    inset 0 1px 0 rgba(255, 252, 244, 0.9);
+    0 16px 38px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(212, 175, 106, 0.24),
+    inset 0 1px 0 rgba(255, 250, 238, 0.82);
 }
 
 .gold-shimmer-cta:active {
@@ -91,22 +201,34 @@
 }
 
 .gold-outline-cta {
-  background: rgba(250, 247, 242, 0.82);
-  color: #231a15;
-  border: 1px solid #c49d52;
+  background: rgba(16, 8, 12, 0.48);
+  color: var(--ink-ivory);
+  border: 1px solid var(--rosegold-hairline);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   transition:
-    transform 180ms var(--ease-noor),
-    background-color 180ms var(--ease-noor),
-    border-color 180ms var(--ease-noor);
+    transform 180ms var(--ease-velvet),
+    background-color 180ms var(--ease-velvet),
+    border-color 180ms var(--ease-velvet);
 }
 
 .gold-outline-cta:hover {
   transform: translateY(-1px);
-  background: rgba(230, 204, 142, 0.26);
-  border-color: #8a6a2e;
+  background: rgba(212, 175, 106, 0.14);
+  border-color: rgba(212, 175, 106, 0.52);
+}
+
+.hero-text-shadow {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.72), 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .petal-drift-el,
+  .mote-drift-el,
+  .scroll-cue-anim {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
