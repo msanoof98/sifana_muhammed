@@ -1,55 +1,53 @@
+const AUDIO_SRC = '/media/audio/romantic-piano.mp3';
+const TARGET_VOLUME = 0.52;
+
 class AmbientSoundscape {
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private timerId: number | null = null;
+  private audio: HTMLAudioElement | null = null;
+  private fadeTimer: number | null = null;
   private playing = false;
+
+  private ensureAudio(): HTMLAudioElement {
+    if (!this.audio) {
+      const el = new Audio(AUDIO_SRC);
+      el.loop = true;
+      el.preload = 'auto';
+      el.volume = 0;
+      this.audio = el;
+    }
+    return this.audio;
+  }
+
+  private clearFade(): void {
+    if (this.fadeTimer !== null) {
+      window.clearInterval(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+  }
 
   start(): boolean {
     if (this.playing) return true;
     try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return false;
-
-      if (!this.ctx) {
-        this.ctx = new AudioCtx();
-      }
-      if (this.ctx.state === 'suspended') {
-        void this.ctx.resume();
-      }
-
-      const master = this.ctx.createGain();
-      master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-      master.gain.exponentialRampToValueAtTime(0.055, this.ctx.currentTime + 1.8);
-      master.connect(this.ctx.destination);
-      this.masterGain = master;
-
-      const notes = [293.66, 311.13, 369.99, 440.0, 587.33];
-      let step = 0;
-
-      const playChime = () => {
-        if (!this.ctx || !this.masterGain || !this.playing) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(notes[step % notes.length], now);
-        step += 1;
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.28, now + 0.6);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
-
-        osc.connect(gain);
-        gain.connect(this.masterGain);
-        osc.start(now);
-        osc.stop(now + 4.0);
-      };
-
+      const el = this.ensureAudio();
+      this.clearFade();
+      el.volume = 0.08;
+      void el.play().catch(() => {
+        this.playing = false;
+      });
       this.playing = true;
-      playChime();
-      this.timerId = window.setInterval(playChime, 3400);
+
+      // Gentle fade-in from first note (no leading silence)
+      const stepMs = 40;
+      const steps = 18;
+      let count = 0;
+      this.fadeTimer = window.setInterval(() => {
+        count += 1;
+        const t = Math.min(count / steps, 1);
+        el.volume = 0.08 + (TARGET_VOLUME - 0.08) * t;
+        if (t >= 1) {
+          this.clearFade();
+        }
+      }, stepMs);
+
       return true;
     } catch {
       return false;
@@ -58,26 +56,32 @@ class AmbientSoundscape {
 
   stop(): void {
     this.playing = false;
-    if (this.timerId !== null) {
-      window.clearInterval(this.timerId);
-      this.timerId = null;
-    }
-    if (this.ctx && this.masterGain) {
-      try {
-        const now = this.ctx.currentTime;
-        this.masterGain.gain.cancelScheduledValues(now);
-        this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.4);
-      } catch {
-        // Ignore
+    const el = this.audio;
+    if (!el) return;
+    this.clearFade();
+
+    const startVol = el.volume;
+    const stepMs = 30;
+    const steps = 10;
+    let count = 0;
+    this.fadeTimer = window.setInterval(() => {
+      count += 1;
+      const t = Math.min(count / steps, 1);
+      el.volume = startVol * (1 - t);
+      if (t >= 1) {
+        this.clearFade();
+        el.pause();
       }
-    }
+    }, stepMs);
   }
 
   dispose(): void {
-    this.stop();
-    if (this.ctx) {
-      void this.ctx.close();
-      this.ctx = null;
+    this.clearFade();
+    this.playing = false;
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.src = '';
+      this.audio = null;
     }
   }
 }
